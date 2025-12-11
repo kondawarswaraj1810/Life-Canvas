@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Personal Dashboard — Tasks • Goals • Quotes</title>
+    <style>
+        :root {
+            --bg: #1157c7;
+            --card: #b97c12;
+            --muted: #81c11a;
+            --accent: #df1313;
+            --accent2: #88a00e;
+            --glass: rgba(255, 255, 255, 0.03)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial;
+            background: linear-gradient(to right, #60070a, #fad0c4);
+            color: #b40808
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 26px auto;
+            padding: 18px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+            margin-top: 18px
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(66, 163, 117, 0.03)
+        }
+
+        /* sidebar */
+        .profile {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        /* tasks */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .task {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: var(--glass)
+        }
+
+        .task .title {
+            flex: 1
+        }
+
+        .task .meta {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        input,
+        input[type=text],
+        textarea,
+        select {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px;
+            border-radius: 8px;
+            color: inherit
+        }
+
+        .btn {
+            appearance: none;
+            border: 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #022;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--muted)
+        }
+
+        /* goals */
+        .goal {
+            padding: 12px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+        }
+
+        .progress {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 999px;
+            overflow: hidden
+        }
+
+        .progress>i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            width: 0%
+        }
+
+        /* quotes */
+        .quote {
+            font-style: italic;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            margin-top: 10px
+        }
+
+        /* responsive */
+        @media (max-width:880px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .controls {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div class="avatar">PD</div>
+            <div>
+                <h1>Personal Dashboard</h1>
+                <div class="muted">Tasks • Goals • Motivation</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+                <button id="exportBtn" class="btn ghost">Export</button>
+                <button id="clearBtn" class="btn ghost">Clear</button>
+                <button id="themeBtn" class="btn">Light</button>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div>
+                <div class="card">
+                    <h3 style="margin:0">Quick Add Task</h3>
+                    <form id="taskForm" style="margin-top:10px;display:grid;gap:8px">
+                        <input id="taskTitle" placeholder="Task title (eg. Finish report)" required />
+                        <div style="display:flex;gap:8px">
+                            <input id="taskDue" type="date" style="flex:1" />
+                            <select id="taskPriority" style="width:120px">
+                                <option value="low">Low</option>
+                                <option value="med">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;gap:8px">
+                            <button class="btn" type="submit">Add Task</button>
+                            <button id="addGoalBtn" type="button" class="btn ghost">Add Goal</button>
+                        </div>
+                    </form>
+
+                    <h4 style="margin-top:14px">Tasks</h4>
+                    <div id="taskList" class="task-list"></div>
+                </div>
+
+                <div class="card" style="margin-top:12px">
+                    <h3 style="margin:0">Goals</h3>
+                    <div id="goals" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <h3 style="margin:0">Today</h3>
+                        <div class="muted" id="dateNow"></div>
+                    </div>
+
+                    <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+                        <div style="flex:1">
+                            <div class="muted">Focus</div>
+                            <div id="focusTitle" style="font-weight:700;margin-top:6px">—</div>
+                        </div>
+                        <div style="width:160px;text-align:right">
+                            <div class="muted">Completed</div>
+                            <div id="completedCount" style="font-weight:700;font-size:20px">0</div>
+                        </div>
+                    </div>
+
+                    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:14px 0">
+
+                    <div>
+                        <h4 style="margin:0">Motivation</h4>
+                        <div id="quoteBox" class="quote">"Loading..."</div>
+                        <div style="margin-top:8px;display:flex;gap:8px">
+                            <button id="newQuote" class="btn ghost">New quote</button>
+                            <button id="saveQuote" class="btn">Save quote</button>
+                        </div>
+
+                        <h4 style="margin-top:14px">Saved Quotes</h4>
+                        <div id="savedQuotes" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:12px">
+                    <h4 style="margin:0">Stats</h4>
+                    <div style="display:flex;gap:12px;margin-top:10px">
+                        <div style="flex:1">
+                            <div class="muted">Total Tasks</div>
+                            <div id="totalTasks" style="font-weight:700">0</div>
+                        </div>
+                        <div style="flex:1">
+                            <div class="muted">Open Goals</div>
+                            <div id="openGoals" style="font-weight:700">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <input id="importFile" type="file" accept="application/json" style="display:none" />
+    </div>
+
+    <script>
+        // Simple personal dashboard — single-file app using localStorage.
+        const KEY = 'personal_dashboard_v1'
+        const state = load()
+
+        function uid() { return Math.random().toString(36).slice(2, 9) }
+
+        // default quotes
+        const defaultQuotes = [
+            "Start where you are. Use what you have. Do what you can. — Arthur Ashe",
+            "Discipline is choosing between what you want now and what you want most. — Abraham Lincoln",
+            "Small daily improvements are the key to staggering long-term results. — James Clear",
+            "You don’t have to be great to start, but you have to start to be great. — Zig Ziglar",
+            "Focus on being productive instead of busy. — Tim Ferriss"
+        ]
+
+        // persist
+        function save() { localStorage.setItem(KEY, JSON.stringify(state)) }
+        function load() { try { const raw = localStorage.getItem(KEY); if (!raw) return { tasks: [], goals: [], quotes: [], settings: { theme: 'dark' } }; return JSON.parse(raw) } catch (e) { return { tasks: [], goals: [], quotes: [], settings: { theme: 'dark' } } } }
+
+        // DOM refs
+        const taskForm = document.getElementById('taskForm')
+        const taskTitle = document.getElementById('taskTitle')
+        const taskDue = document.getElementById('taskDue')
+        const taskPriority = document.getElementById('taskPriority')
+        const taskList = document.getElementById('taskList')
+        const goalsEl = document.getElementById('goals')
+        const dateNow = document.getElementById('dateNow')
+        const focusTitle = document.getElementById('focusTitle')
+        const completedCount = document.getElementById('completedCount')
+        const quoteBox = document.getElementById('quoteBox')
+        const newQuoteBtn = document.getElementById('newQuote')
+        const saveQuoteBtn = document.getElementById('saveQuote')
+        const savedQuotes = document.getElementById('savedQuotes')
+        const totalTasks = document.getElementById('totalTasks')
+        const openGoals = document.getElementById('openGoals')
+        const exportBtn = document.getElementById('exportBtn')
+        const clearBtn = document.getElementById('clearBtn')
+        const themeBtn = document.getElementById('themeBtn')
+        const addGoalBtn = document.getElementById('addGoalBtn')
+        const importFile = document.getElementById('importFile')
+
+        // initialize if empty
+        if (!state.quotes || state.quotes.length === 0) state.quotes = defaultQuotes.slice()
+        if (!state.tasks) state.tasks = []
+        if (!state.goals) state.goals = []
+        if (!state.settings) state.settings = { theme: 'dark' }
+
+        // helpers
+        function formatDateLocal(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString(); }
+
+        // task operations
+        taskForm.addEventListener('submit', e => {
+            e.preventDefault()
+            const t = taskTitle.value.trim(); if (!t) return
+            const task = { id: uid(), title: t, due: taskDue.value || null, priority: taskPriority.value, done: false, created: Date.now() }
+            state.tasks.push(task); save(); taskForm.reset(); render()
+        })
+
+        function toggleDone(id) { const t = state.tasks.find(x => x.id === id); if (!t) return; t.done = !t.done; save(); render() }
+        function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); save(); render() }
+
+        // goals
+        addGoalBtn.addEventListener('click', () => {
+            const title = prompt('Goal title (eg: Learn Spanish)')
+            if (!title) return
+            const target = prompt('Target (eg: 100 hours, or 1 year)') || ''
+            const g = { id: uid(), title, progress: 0, target, created: Date.now() }
+            state.goals.push(g); save(); render()
+        })
+
+        function incGoal(id, n = 10) { const g = state.goals.find(x => x.id === id); if (!g) return; g.progress = Math.min(100, (g.progress || 0) + n); save(); render() }
+        function decGoal(id, n = 10) { const g = state.goals.find(x => x.id === id); if (!g) return; g.progress = Math.max(0, (g.progress || 0) - n); save(); render() }
+        function deleteGoal(id) { state.goals = state.goals.filter(x => x.id !== id); save(); render() }
+
+        // quotes
+        function randomQuote() { const q = state.quotes[Math.floor(Math.random() * state.quotes.length)]; return q }
+        newQuoteBtn.addEventListener('click', () => { quoteBox.textContent = randomQuote() })
+        saveQuoteBtn.addEventListener('click', () => { const q = quoteBox.textContent.trim(); if (!q) return alert('No quote to save'); state.quotes.push(q); save(); render() })
+
+        function removeSavedQuote(idx) { state.quotes.splice(idx, 1); save(); render() }
+
+        // export / import
+        exportBtn.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dashboard-backup.json'; a.click(); URL.revokeObjectURL(a.href)
+        })
+        clearBtn.addEventListener('click', () => { if (confirm('Clear all data?')) { localStorage.removeItem(KEY); location.reload() } })
+
+        importFile.addEventListener('change', e => {
+            const f = e.target.files[0]; if (!f) return
+            const reader = new FileReader(); reader.onload = ev => {
+                try { const imported = JSON.parse(ev.target.result); Object.assign(state, imported); save(); render(); alert('Imported') } catch (err) { alert('Invalid file') }
+            }
+            reader.readAsText(f)
+        })
+
+        // theme toggle (simple)
+        function applyTheme() { if (state.settings.theme === 'light') { document.documentElement.style.setProperty('--bg', '#f7fafc'); document.documentElement.style.setProperty('--card', '#ffffff'); document.documentElement.style.setProperty('--muted', '#4b5563'); themeBtn.textContent = 'Dark' } else { document.documentElement.style.removeProperty('--bg'); document.documentElement.style.removeProperty('--card'); document.documentElement.style.removeProperty('--muted'); themeBtn.textContent = 'Light' } }
+        themeBtn.addEventListener('click', () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme() })
+
+        // render
+        function render() {
+            // date
+            dateNow.textContent = new Date().toLocaleDateString()
+
+            // tasks
+            taskList.innerHTML = ''
+            const sorted = state.tasks.slice().sort((a, b) => a.done - b.done || (a.priority === 'high' ? -1 : 1) - (b.priority === 'high' ? -1 : 1) || (a.due || '').localeCompare(b.due || ''))
+            sorted.forEach(t => {
+                const el = document.createElement('div'); el.className = 'task'
+                const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!t.done; cb.addEventListener('change', () => toggleDone(t.id))
+                const left = document.createElement('div'); left.className = 'title'
+                const title = document.createElement('div'); title.textContent = t.title; title.style.fontWeight = t.done ? '400' : '700'
+                const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = `${t.priority.toUpperCase()} • Due ${formatDateLocal(t.due)}`
+                left.appendChild(title); left.appendChild(meta)
+                const actions = document.createElement('div')
+                const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Delete'; del.addEventListener('click', () => deleteTask(t.id))
+                actions.appendChild(del)
+                el.appendChild(cb); el.appendChild(left); el.appendChild(actions)
+                taskList.appendChild(el)
+            })
+
+            // goals
+            goalsEl.innerHTML = ''
+            state.goals.forEach(g => {
+                const div = document.createElement('div'); div.className = 'goal'
+                div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${escapeHtml(g.title)}</div><div class="muted">${g.target || ''}</div></div>`
+                const pWrap = document.createElement('div'); pWrap.style.marginTop = '8px'
+                const prog = document.createElement('div'); prog.className = 'progress'
+                const inner = document.createElement('i'); inner.style.width = (g.progress || 0) + '%'
+                prog.appendChild(inner); pWrap.appendChild(prog)
+                const controls = document.createElement('div'); controls.style.marginTop = '8px'; controls.style.display = 'flex'; controls.style.gap = '8px'
+                const inc = document.createElement('button'); inc.className = 'btn'; inc.textContent = '+10%'; inc.addEventListener('click', () => incGoal(g.id))
+                const dec = document.createElement('button'); dec.className = 'btn ghost'; dec.textContent = '-10%'; dec.addEventListener('click', () => decGoal(g.id))
+                const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Delete'; del.addEventListener('click', () => { if (confirm('Delete goal?')) deleteGoal(g.id) })
+                controls.appendChild(inc); controls.appendChild(dec); controls.appendChild(del)
+                div.appendChild(pWrap); div.appendChild(controls)
+                goalsEl.appendChild(div)
+            })
+
+            // focus (first incomplete high priority or first task)
+            const focus = state.tasks.find(x => !x.done && x.priority === 'high') || state.tasks.find(x => !x.done) || null
+            focusTitle.textContent = focus ? focus.title : 'No focus set — add a task'
+
+            // quote
+            if (!quoteBox.textContent || quoteBox.textContent === 'Loading...') quoteBox.textContent = randomQuote()
+
+            // saved quotes list
+            savedQuotes.innerHTML = ''
+            state.quotes.forEach((q, i) => {
+                const d = document.createElement('div'); d.style.display = 'flex'; d.style.justifyContent = 'space-between'; d.style.alignItems = 'center'; d.style.padding = '8px'; d.style.borderRadius = '8px'; d.style.background = 'rgba(255,255,255,0.02)'
+                const left = document.createElement('div'); left.textContent = q
+                const btn = document.createElement('button'); btn.className = 'btn ghost'; btn.textContent = 'Remove'; btn.addEventListener('click', () => removeSavedQuote(i))
+                d.appendChild(left); d.appendChild(btn); savedQuotes.appendChild(d)
+            })
+
+            // stats
+            totalTasks.textContent = state.tasks.length
+            openGoals.textContent = state.goals.length
+            completedCount.textContent = state.tasks.filter(t => t.done).length
+        }
+
+        function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+
+        // initial render
+        applyTheme(); render()
+
+        // periodic autosave (defensive)
+        setInterval(() => save(), 1000 * 20)
+    </script>
+</body>
+
+</html>
